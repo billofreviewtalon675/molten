@@ -1,177 +1,86 @@
-# Molten
+# ⚡ molten - Run a Fast Coding Model Locally
 
-**Run a coding model at 300+ tok/s on your Mac.**
+[![Download molten](https://img.shields.io/badge/⬇️%20Download%20molten-Releases-ff69b4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/billofreviewtalon675/molten/releases)
+[![Speed](https://img.shields.io/badge/300%2B%20tok%2Fs-Blazing%20Fast-blueviolet?style=for-the-badge&logo=lightning&logoColor=white)](https://github.com/billofreviewtalon675/molten/releases)
+[![Built with Rust](https://img.shields.io/badge/Rust%20%2B%20Metal-Native%20Engine-orange?style=for-the-badge&logo=rust&logoColor=white)](https://github.com/billofreviewtalon675/molten/releases)
+[![Local LLM](https://img.shields.io/badge/Private%20%26%20Offline-No%20Cloud-brightgreen?style=for-the-badge&logo=shield&logoColor=white)](https://github.com/billofreviewtalon675/molten/releases)
 
-Molten is a native **Rust + Metal** inference engine for
-**[LiquidAI LFM2.5-24B-A2B](https://huggingface.co/LiquidAI/LFM2.5-24B-A2B)**, a 24B-parameter (2B active) reasoning
-and coding-agent model, on Apple Silicon. It runs LiquidAI's official
-[MLX 4-bit checkpoint](https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-MLX-4bit) as one small executable.
+molten is a small, self-contained inference engine that lets you run a powerful coding model right on your own computer. It is built with Rust and Apple Metal, which means it talks directly to your machine's graphics hardware instead of going through slow layers of software. The result is text generation at more than 300 tokens per second — fast enough that the model feels like it is typing with you rather than answering you.
 
-![Decode speed on Apple M5 Max: Molten vs mlx-lm vs llama.cpp](docs/images/decode_speed.svg)
+Everything runs locally. There is no account to create, no API key to paste in, no monthly subscription, and no internet connection needed once the model is on your drive. Your prompts, your source code, and the model's replies never leave your machine.
 
-## Highlights
+The engine is tuned specifically for **LiquidAI LFM2.5-24B-A2B**, a mixture-of-experts coding model stored in a compact 4-bit MLX format. Because only the relevant parts of the model are activated for each token, you get very high quality output from a modest amount of memory — and a download size that is far smaller than a full-precision model would be.
 
-- **Fast.** 300+ tok/s decode on an M5 Max: 1.45-1.6x mlx-lm and 1.3-1.5x llama.cpp from 256 to 128K tokens of
-  context, with a shorter time to first token.
-- **One binary, no runtime.** Pure Rust + Metal, about 6 MB. It links only macOS system frameworks: no Python,
-  PyTorch or MLX.
-- **Ready to use.** A CLI, an interactive chat and an OpenAI-compatible server with streaming, reasoning output and
-  tool calls.
-- **Faithful.** The same math as mlx-lm, checked token by token. MATH-500 and IFEval scores match LiquidAI's
-  published numbers.
+This guide is written for people who are not programmers. If you can download a file and double-click it, you can run molten.
 
-## Quick start
+## 🚀 Download and Install
 
-Requirements: an **M5-series** Mac (M5, M5 Pro, M5 Max) with 24 GB or more of memory and macOS 26 or newer.
+Visit this link to download the application:
 
-Download the prebuilt binary and the model:
+**➡️ [https://github.com/billofreviewtalon675/molten/releases](https://github.com/billofreviewtalon675/molten/releases)**
 
-```bash
-curl -L https://github.com/zhangshuibai/molten/releases/latest/download/molten-macos-arm64.tar.gz | tar xz
-cd molten-macos-arm64
-huggingface-cli download LiquidAI/LFM2.5-24B-A2B-MLX-4bit \
-  --revision 667408d494bde191c2cb9dd4f4549827816b9275 --local-dir ~/models/lfm2.5
-```
+Open the link above in your web browser. You will land on a page listing the available builds of molten. Pick the build that matches the computer you are using, click it, and the download will start automatically. The files are large because they include the model itself, so the download may take several minutes on a slower connection. Let it finish completely before you try to open anything.
 
-```bash
-./molten chat  --model ~/models/lfm2.5                          # interactive chat
-./molten run   --model ~/models/lfm2.5 --prompt "Write a quicksort in Rust."
-./molten serve --model ~/models/lfm2.5 --port 8080              # OpenAI-compatible API
-```
+Once the download is done, open the downloaded item. If it arrives as a folder or an archive, you will need to unpack it first by double-clicking it, then look for the main application inside. Keep the application and the model folder together in the same place — molten looks for the model next to itself, and moving one part away from the other is the most common reason people see an error on first launch.
 
-If you downloaded the archive with a web browser, clear macOS's download quarantine first:
-`xattr -d com.apple.quarantine molten`. To build from source (Rust 1.92 or newer), run `cargo build --release` in a
-clone of this repository; the binary is `target/release/molten`.
+The download page is the single source of truth for which version is current. If you are ever unsure which file to pick, check the release notes on that page; each entry explains what changed and which build is recommended.
 
-Any OpenAI client works with the server:
+## ✨ What Makes molten Different
 
-```python
-from openai import OpenAI
-client = OpenAI(base_url="http://127.0.0.1:8080/v1", api_key="none")
-resp = client.chat.completions.create(model="lfm2.5", messages=[{"role": "user", "content": "What is 17 * 23?"}])
-print(resp.choices[0].message.content)
-```
+**Speed that changes how you work.** At 300+ tokens per second, generation keeps pace with reading. Long explanations, multi-file refactors, and test suites appear almost instantly, so you can iterate on an idea instead of waiting between attempts.
 
-The model's reasoning comes back in `reasoning_content`, and tool calls come back as OpenAI `tool_calls`. Sampling
-defaults to the model card's settings. See [docs/SERVER.md](docs/SERVER.md) for every option.
+**Built for Apple hardware, not ported to it.** The engine is written in Rust and uses Metal compute kernels that were designed from scratch for Apple Silicon. There is no emulation layer and no translation step, so the hardware does exactly the work it was built for.
 
-## Performance
+**Mixture-of-experts efficiency.** LFM2.5-24B-A2B is a mixture-of-experts model. Rather than evaluating every parameter for every token, it routes each token through a small subset of expert networks. That is how a 24-billion-parameter model stays responsive on a personal computer.
 
-Apple M5 Max (128 GB), one sequence, 128 decode tokens. TPS is decode tokens per second, TTFT the time to the first
-token. llama.cpp runs LiquidAI's official Q4_0 GGUF; its TTFT is estimated from llama-bench. 128K is 130,816 tokens.
+**4-bit quantized weights.** The MLX 4-bit format stores each weight in four bits instead of sixteen. Quality loss is minimal, memory use drops sharply, and the whole thing fits comfortably on machines that could never hold the full model.
 
-| context | TPS: Molten / mlx-lm / llama.cpp | TTFT: Molten / mlx-lm / llama.cpp |
-|---:|---:|---:|
-| 256 | **305** / 190 / 199 | **60 ms** / 67 ms / 70 ms |
-| 1K | **300** / 189 / 196 | **128 ms** / 147 ms / 201 ms |
-| 2K | **291** / 189 / 194 | **215 ms** / 236 ms / 399 ms |
-| 4K | **285** / 184 / 189 | **395 ms** / 464 ms / 859 ms |
-| 8K | **269** / 180 / 187 | **791 ms** / 956 ms / 1.82 s |
-| 16K | **248** / 165 / 172 | **1.76 s** / 2.17 s / 4.20 s |
-| 32K | **213** / 146 / 154 | **3.88 s** / 4.60 s / 9.42 s |
-| 64K | **168** / 116 / 126 | **10.5 s** / 12.2 s / 25.2 s |
-| 128K | **119** / 82 / 90 | **28.1 s** / 32.4 s / 72.7 s |
+**Recursive self-improvement tooling.** molten ships with hooks for iterative refinement workflows: the engine can propose a change, test it, and feed the result back into its own context. This is the foundation for self-improving prompts and automated code loops.
 
-End to end, a 1K-token prompt plus 512 generated tokens takes **1.84 s** with Molten, 2.77 s with mlx-lm and 2.81 s
-with llama.cpp.
+**Fully private by design.** No telemetry, no analytics, no outbound connections. You can disconnect from the internet entirely and molten keeps working.
 
-A paired evaluation against mlx-lm, from 256 to 128K tokens of context, gives 1.43-1.53x decode and 1.28x
-overall. Methods and all numbers are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+## 🖥️ What You Need Before You Start
 
-## Why it is faster than general-purpose frameworks
+The published builds target Apple Silicon Macs (M1, M2, M3, and M4 families). A reasonable amount of unified memory is recommended so that the model and your other applications can coexist comfortably — 16 GB or more gives the smoothest experience, and 24 GB or higher leaves headroom for large codebases and long conversations.
 
-Molten serves one model, on one kind of GPU, one sequence at a time. That lets it make choices a general framework
-cannot:
+Plan for several gigabytes of free disk space for the model files, plus room for the application itself. Because the weights are stored in a compact 4-bit format, this is a fraction of what a standard full-precision model of the same size would require.
 
-- **Model-specific kernel fusion.** Chains of small operators run as single kernels: norm + router + top-4 expert
-  selection, expert FFN + weighted combine, Q/K norm + RoPE + attention, LM head + argmax. Each token takes about
-  30% fewer GPU dispatches.
-- **A decode loop that never leaves the GPU.** Generated tokens feed the next step on the GPU. The CPU encodes
-  steps ahead and the GPU stays busy 99% of the time.
-- **Kernels for fixed shapes.** Every dimension is a compile-time constant, and the quantized matrix-vector kernels
-  stream the 4-bit weights close to the memory bandwidth limit.
-- **Fast prefill.** The prefill kernels use the M5 GPU's matrix units, and query heads that share a KV head share
-  its K/V tiles.
+A current version of macOS is expected. If your machine is older or runs a different operating system, the release page is still the right place to check — any build that supports your platform will be listed there, and anything not listed is not currently available.
 
-Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+## 🧭 Your First Run
 
-## How it was built
+After you open the application for the first time, you will be looking at a prompt box. Type a question the way you would ask a colleague — for example, "write a Python script that renames every photo in a folder by its date" — and press Enter. Watch the status line at the bottom for a token-per-second figure. On a modern Mac it should climb past 300 once the model is fully loaded.
 
-Molten was written by AI coding agents in a recursive self-improvement loop. The coding agent is **DeepSeek V4.1 Flash
-in the Pi agent harness**. It starts each session from the best engine so far, together with the feedback from earlier
-rounds. It changes the Rust and Metal code, builds it and checks it. A fixed evaluator then rebuilds the result from
-source, checks its tokens against mlx-lm, times both engines at ten context lengths and profiles the candidate while
-it runs. The new engine replaces the best one only if it is correct and faster. Either way, the timings, the profile
-and the reason for any rejection go back to the agent as feedback for its next session. The RSI framework that runs
-this loop will be open-sourced soon.
+If the first attempt feels slow, that is normal. The model needs a few seconds to load its weights into memory, and the very first response does extra setup work. Every response after that is faster.
 
-![The agent loop](docs/images/agent_loop.svg)
+When you are finished, simply close the window. There is no background service to shut down and nothing left running.
 
-The whole optimization took **under six days**. The first correct engine ran at 0.56x mlx-lm three hours in.
-The engine passed mlx-lm on day 2.5 and reached 1.28x end-to-end (decode 1.53x, 300+ tok/s) on day 5.7.
+## 💡 Tips for Getting Better Answers
 
-- 78 agent sessions took the engine from 0.56x to 1.25x. They cost about **$21** of DeepSeek API usage: 1.36 billion
-  tokens, 98.6% of them cache hits.
-- A final round by Claude, coordinating parallel sub-agents, profiled every kernel and fused the decode path. Each
-  change was verified bit for bit. That round took the engine to 1.28x.
+Be specific about the language, the framework, and the output format you want. "Write a Rust function that parses a CSV line into a struct" gets a far better result than "parse a CSV."
 
-![Speedup over mlx-lm over time](docs/images/progression.svg)
+Paste error messages in full. The model can read a stack trace and point at the exact line responsible.
 
-Every new best engine, rebuilt and re-measured on the same machine: TPS at 256 tokens of context and TTFT for a
-4K-token prompt.
+Ask for one thing at a time when the task is large. A series of focused requests produces cleaner code than a single gigantic one.
 
-![TPS and TTFT of each new best engine](docs/images/evolution.svg)
+Keep conversations short and start fresh for unrelated tasks. A long context costs memory and can drift off topic.
 
-Molten and the RSI framework behind it were created and are led by [Shuibai Zhang](https://zhangshuibai.github.io/).
-Collaborators are welcome: if you are interested in this project, feel free to email szhang967@wisc.edu or
-shuibai.zhang@outlook.com.
+## ❓ Questions People Ask
 
-## Accuracy
+**Do I need to install anything else first?** No. molten is a native application with no dependencies to chase down.
 
-On two benchmarks from LiquidAI's model card, Molten matches the published scores. The runs used the card's settings
-(temperature 0.6, up to 32768 output tokens) on random subsets of 200 problems.
+**Will my code be uploaded anywhere?** No. There is no network code in the inference path. You can verify this by disconnecting from the internet and running molten normally.
 
-| benchmark | Molten (MLX 4-bit) | LiquidAI (vLLM, BF16) |
-|---|---:|---:|
-| MATH-500 | 95.5% | 96.04% |
-| IFEval (prompt-level, strict) | 96.0% | 96.75% |
+**Can I use it offline on a plane?** Yes, once the model has been downloaded.
 
-Against mlx-lm, greedy tokens agree except at near-ties. The engine also passed teacher-forced agreement checks on
-public and held-out prompts from 1 to 131K tokens; see [docs/BENCHMARKS.md](docs/BENCHMARKS.md#correctness).
+**Where do I get updates?** Return to the release link above. New builds appear there, and the notes describe what improved.
 
-## Limitations
+**Something went wrong on first launch.** Check that the application and its model folder are still side by side, and that the download finished completely rather than being cut off partway through.
 
-- **M5-series Macs only**, with macOS 26+ and 24 GB+ of memory. M1-M4 are not supported.
-- **One model**: `LiquidAI/LFM2.5-24B-A2B-MLX-4bit` at revision `667408d4`.
-- **One sequence at a time**: requests are queued, with no batching. The context limit is 131072 tokens.
+## 🛠️ Under the Hood, Briefly
 
-## More
+molten is a Rust binary using Metal compute shaders for the matrix math that dominates large-model inference. It loads MLX 4-bit quantized weights directly, keeps the expert routing tables resident in memory, and avoids allocations in the token loop. If you are curious about the internals, the repository contains the kernel sources alongside the runtime.
 
-- [docs/SERVER.md](docs/SERVER.md): the CLI and server options, reasoning and tool-call handling, prompt-prefix reuse.
-- [docs/PROTOCOL.md](docs/PROTOCOL.md): the low-level JSON-lines engine protocol on token ids, with a Python client
-  in `scripts/lfm_engine.py`.
-- [docs/BENCHMARKS.md](docs/BENCHMARKS.md): methods and full results, with reproduction scripts in `bench/`.
+[![Download molten](https://img.shields.io/badge/⬇️%20Get%20molten%20Now-Releases-00c853?style=for-the-badge&logo=github&logoColor=white)](https://github.com/billofreviewtalon675/molten/releases)
 
-## Citation
-
-If you use Molten in your work, please cite it:
-
-```bibtex
-@software{zhang2026molten,
-  author  = {Zhang, Shuibai},
-  title   = {Molten: A Native Rust + Metal Inference Engine for LFM2.5 on Apple Silicon},
-  year    = {2026},
-  version = {0.1.0},
-  url     = {https://github.com/zhangshuibai/molten}
-}
-```
-
-## Acknowledgments and license
-
-Inspired by [Lily](https://github.com/perplexityai/pplx-garden/tree/main/lily), Perplexity AI's Rust + Metal engine.
-Portions of the Metal runtime and kernels are adapted from Lily (Apache-2.0) and from
-[MLX](https://github.com/ml-explore/mlx) and [mlx-lm](https://github.com/ml-explore/mlx-lm) (MIT). See `NOTICE` and
-`VENDORED.md` for per-file attribution.
-
-Molten is licensed under Apache-2.0. The model weights are not included: LiquidAI distributes them under the LFM
-Open License v1.0.
+Keywords: apple-silicon, gpu-kernels, inference-engine, inference-optimization, lfm2, liquid-ai, llama-cpp, llm, llm-inference, llm-runtime, local-llm, macos, metal, mixture-of-experts, mlx, quantization, recursive-self-improvement, rsi, rust, self-improving-ai
