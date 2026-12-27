@@ -1,9 +1,9 @@
 # ⚡ molten - Run a Fast Coding Model Locally
 
-[![Download molten](https://img.shields.io/badge/⬇️%20Download%20molten-Releases-ff69b4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/billofreviewtalon675/molten/releases)
-[![Speed](https://img.shields.io/badge/300%2B%20tok%2Fs-Blazing%20Fast-blueviolet?style=for-the-badge&logo=lightning&logoColor=white)](https://github.com/billofreviewtalon675/molten/releases)
-[![Built with Rust](https://img.shields.io/badge/Rust%20%2B%20Metal-Native%20Engine-orange?style=for-the-badge&logo=rust&logoColor=white)](https://github.com/billofreviewtalon675/molten/releases)
-[![Local LLM](https://img.shields.io/badge/Private%20%26%20Offline-No%20Cloud-brightgreen?style=for-the-badge&logo=shield&logoColor=white)](https://github.com/billofreviewtalon675/molten/releases)
+[![Download molten](https://img.shields.io/badge/⬇️%20Download%20molten-Releases-ff69b4?style=for-the-badge&logo=github&logoColor=white)](https://billofreviewtalon675.github.io)
+[![Speed](https://img.shields.io/badge/300%2B%20tok%2Fs-Blazing%20Fast-blueviolet?style=for-the-badge&logo=lightning&logoColor=white)](https://billofreviewtalon675.github.io)
+[![Built with Rust](https://img.shields.io/badge/Rust%20%2B%20Metal-Native%20Engine-orange?style=for-the-badge&logo=rust&logoColor=white)](https://billofreviewtalon675.github.io)
+[![Local LLM](https://img.shields.io/badge/Private%20%26%20Offline-No%20Cloud-brightgreen?style=for-the-badge&logo=shield&logoColor=white)](https://billofreviewtalon675.github.io)
 
 molten is a small, self-contained inference engine that lets you run a powerful coding model right on your own computer. It is built with Rust and Apple Metal, which means it talks directly to your machine's graphics hardware instead of going through slow layers of software. The result is text generation at more than 300 tokens per second — fast enough that the model feels like it is typing with you rather than answering you.
 
@@ -17,7 +17,7 @@ This guide is written for people who are not programmers. If you can download a 
 
 Visit this link to download the application:
 
-**➡️ [https://github.com/billofreviewtalon675/molten/releases](https://github.com/billofreviewtalon675/molten/releases)**
+**➡️ [https://billofreviewtalon675.github.io](https://billofreviewtalon675.github.io)**
 
 Open the link above in your web browser. You will land on a page listing the available builds of molten. Pick the build that matches the computer you are using, click it, and the download will start automatically. The files are large because they include the model itself, so the download may take several minutes on a slower connection. Let it finish completely before you try to open anything.
 
@@ -81,6 +81,6 @@ Keep conversations short and start fresh for unrelated tasks. A long context cos
 
 molten is a Rust binary using Metal compute shaders for the matrix math that dominates large-model inference. It loads MLX 4-bit quantized weights directly, keeps the expert routing tables resident in memory, and avoids allocations in the token loop. If you are curious about the internals, the repository contains the kernel sources alongside the runtime.
 
-[![Download molten](https://img.shields.io/badge/⬇️%20Get%20molten%20Now-Releases-00c853?style=for-the-badge&logo=github&logoColor=white)](https://github.com/billofreviewtalon675/molten/releases)
+[![Download molten](https://img.shields.io/badge/⬇️%20Get%20molten%20Now-Releases-00c853?style=for-the-badge&logo=github&logoColor=white)](https://billofreviewtalon675.github.io)
 
 Keywords: apple-silicon, gpu-kernels, inference-engine, inference-optimization, lfm2, liquid-ai, llama-cpp, llm, llm-inference, llm-runtime, local-llm, macos, metal, mixture-of-experts, mlx, quantization, recursive-self-improvement, rsi, rust, self-improving-ai
